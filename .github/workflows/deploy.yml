@@ -36,6 +36,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build        # typecheck + vite build → dist/
+        env:
+          # GitHub Pages has no /api: read the static snapshots directly.
+          VITE_DATA_SOURCE: static
       - run: node scripts/generate-data.js
         env:
           # Optional repository variables; empty means the built-in defaults.

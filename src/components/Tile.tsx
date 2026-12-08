@@ -164,6 +164,8 @@ export function Tile({
     .join(' ');
 
   // A real link, so middle-click, "open in new tab" and "copy link" work.
+  // No aria-label: the link is named by its visible text (source, time,
+  // headline, excerpt), so speech-input users can say what they see.
   return (
     <a
       ref={tileRef}
@@ -172,7 +174,6 @@ export function Tile({
       href={item?.link || undefined}
       target="_blank"
       rel="noopener"
-      aria-label={item ? `${item.source}: ${item.title}` : 'Loading story'}
       data-tick={timeTick}
       onMouseEnter={() => {
         runtime.current.paused = true;

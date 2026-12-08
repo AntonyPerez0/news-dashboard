@@ -105,7 +105,9 @@ src/                          server/
   every visual state recoverable and testable
 - **API-first, static-fallback** — the same frontend runs from `npm start`
   (freshest data) and GitHub Pages (pre-built snapshots), chosen at request
-  time by whether the API responds
+  time by whether the API responds. The Pages deploy builds with
+  `VITE_DATA_SOURCE=static`, which skips the API and reads the snapshots
+  directly
 - **Enrichment in the background** — headlines respond in seconds; photo
   scraping continues server-side and the client picks up enriched data on a
   quick follow-up poll, so cold starts never block
