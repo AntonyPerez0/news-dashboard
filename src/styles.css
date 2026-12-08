@@ -222,6 +222,11 @@ header {
   font-variant-numeric: tabular-nums;
 }
 
+/* The dark theme's pale clock and faint date wash out on the light header
+   (1.25:1 and 3.02:1); use the body and muted inks there (15.4:1, 6.2:1). */
+:root[data-theme='light'] #clock { color: var(--text); }
+:root[data-theme='light'] #date { color: var(--muted); }
+
 #fs-btn {
   display: flex;
   align-items: center;
