@@ -74,6 +74,15 @@ describe('Tile link', () => {
     expect(link?.getAttribute('rel')).toBe('noopener');
   });
 
+  it('is named by its visible text, not a shorter aria-label (WCAG 2.5.3)', () => {
+    const tile = mountTile([story('a', { snippet: 'An excerpt that is shown.' })]);
+    const link = tile.container.querySelector('a.tile')!;
+    expect(link.hasAttribute('aria-label')).toBe(false);
+    expect(link.textContent).toContain('Example');
+    expect(link.textContent).toContain('Story a');
+    expect(link.textContent).toContain('An excerpt that is shown.');
+  });
+
   it('follows the story on screen', () => {
     const tile = mountTile([story('a'), story('b')]);
     tile.swap();
