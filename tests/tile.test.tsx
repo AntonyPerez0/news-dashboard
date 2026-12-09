@@ -63,6 +63,19 @@ describe('Tile photos', () => {
     expect(tile.headline()).toBe('Story b');
     expect(tile.photo()?.src).toBe('https://img.example.com/b.jpg');
   });
+  it('asks for a smaller copy of an oversized photo', () => {
+    const tile = mountTile([story('a', { image: 'https://assets-prd.ignimgs.com/2024/a.jpg' })]);
+    expect(tile.photo()?.src).toBe('https://assets-prd.ignimgs.com/2024/a.jpg?width=960');
+  });
+
+  it('falls back to the original photo when the smaller copy fails', () => {
+    const tile = mountTile([story('a', { image: 'https://assets-prd.ignimgs.com/2024/a.jpg' })]);
+    fireEvent.error(tile.photo()!);
+    expect(tile.photo()?.src).toBe('https://assets-prd.ignimgs.com/2024/a.jpg');
+
+    fireEvent.error(tile.photo()!);
+    expect(tile.photo()).toBeNull();
+  });
 });
 
 describe('Tile link', () => {

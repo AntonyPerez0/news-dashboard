@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CYCLE_MS, FRESH_MS, PRELOAD_CAP_MS, SWAP_MS } from '../config';
-import { faviconUrl, once, siteHostOf, timeAgo } from '../utils';
+import { faviconUrl, once, siteHostOf, tileImageUrl, timeAgo } from '../utils';
 import type { NewsItem } from '../types';
 
 interface TileProps {
@@ -112,7 +112,7 @@ export function Tile({
       const probe = new Image();
       probe.onload = commit;
       probe.onerror = commit;
-      probe.src = item.image;
+      probe.src = tileImageUrl(item.image);
       window.setTimeout(commit, PRELOAD_CAP_MS);
     } else {
       commit();
@@ -148,7 +148,11 @@ export function Tile({
   }, [index, register]);
 
   const item = current;
-  const image = item?.image && item.image !== failedSrc ? item.image : null;
+  // Ask for a tile-sized copy of the photo; if that copy fails, fall back
+  // to the publisher's original before giving up on the photo.
+  const original = item?.image ?? null;
+  const sized = original ? tileImageUrl(original) : null;
+  const image = !original || failedSrc === original ? null : failedSrc === sized ? original : sized;
   const monogram = (item?.source || '?').trim().charAt(0).toUpperCase() || '?';
   const host = item ? siteHostOf(item) : null;
   const isNew = !!item && Date.now() - item.publishedAt < FRESH_MS;
