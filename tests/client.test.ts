@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STALE_MS } from '../src/config.js';
 import { categoryFromUrl, settingsFromUrl } from '../src/settings.js';
-import { computeLayout, isStale, nextCategory, timeAgo, withPhotos } from '../src/utils.js';
+import { computeLayout, isStale, nextCategory, tileImageUrl, timeAgo, withPhotos } from '../src/utils.js';
 import { isDaytime, resolveTheme } from '../src/theme.js';
 
 describe('computeLayout', () => {
@@ -145,5 +145,51 @@ describe('theme resolution', () => {
   it('explicit themes pin regardless of clock', () => {
     expect(resolveTheme('light', at(2))).toBe('light');
     expect(resolveTheme('dark', at(12))).toBe('dark');
+  });
+});
+
+describe('tileImageUrl', () => {
+  it('scales WordPress ?resize=W,H down, keeping the aspect ratio', () => {
+    expect(tileImageUrl('https://www.aljazeera.com/wp-content/uploads/a.jpg?resize=1920%2C1440'))
+      .toBe('https://www.aljazeera.com/wp-content/uploads/a.jpg?resize=960%2C720');
+    expect(tileImageUrl('https://i0.wp.com/cdn.example.com/a.jpg?resize=1200%2C630&ssl=1'))
+      .toBe('https://i0.wp.com/cdn.example.com/a.jpg?resize=960%2C504&ssl=1');
+  });
+
+  it('scales Brightspot /resize/WxH!/ paths down', () => {
+    const src = 'https://npr.brightspotcdn.com/dims3/default/strip/false/crop/5000x3333+0+0/resize/5000x3333!/quality/85/format/webp/?url=https%3A%2F%2Fexample.com%2Fa.jpg';
+    expect(tileImageUrl(src)).toBe(src.replace('/resize/5000x3333!/', '/resize/960x640!/'));
+  });
+
+  it('asks IGN for a width', () => {
+    expect(tileImageUrl('https://assets-prd.ignimgs.com/2024/03/21/a.jpg'))
+      .toBe('https://assets-prd.ignimgs.com/2024/03/21/a.jpg?width=960');
+  });
+
+  it('repairs The Verge\'s escaped ampersands and asks for a width', () => {
+    expect(tileImageUrl('https://platform.theverge.com/a.jpg?quality=90&#038;strip=all'))
+      .toBe('https://platform.theverge.com/a.jpg?quality=90&strip=all&w=960');
+  });
+
+  it('leaves photos that are already small enough alone', () => {
+    for (const src of [
+      'https://www.aljazeera.com/a.jpg?resize=640%2C480',
+      'https://npr.brightspotcdn.com/dims3/default/resize/800x600!/a',
+      'https://assets-prd.ignimgs.com/a.jpg?width=640',
+      'https://platform.theverge.com/a.jpg?w=640'
+    ]) {
+      expect(tileImageUrl(src)).toBe(src);
+    }
+  });
+
+  it('leaves other hosts and unparseable URLs untouched', () => {
+    for (const src of [
+      'https://ichef.bbci.co.uk/ace/standard/976/a.jpg',
+      'https://www.gamespot.com/a.jpg?w=300',
+      'https://img.example.com/a.jpg?resize=1920%2C1080',
+      'not a url'
+    ]) {
+      expect(tileImageUrl(src)).toBe(src);
+    }
   });
 });

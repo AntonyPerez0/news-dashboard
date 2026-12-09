@@ -71,3 +71,75 @@ export function siteHostOf(item: { link: string; site?: string }): string | null
 export function faviconUrl(host: string): string {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
 }
+
+/** Widest photo a tile asks for. Tiles are at most about a third of a 4K
+ *  screen across; this matches the 976px BBC variant the server picks. */
+export const TILE_IMAGE_WIDTH = 960;
+
+/** Scales a "W,H" / "WxH" pair down to `width`, keeping the aspect ratio.
+ *  Null when it is already that small or not a pair of numbers. */
+function scaledPair(w: string | undefined, h: string | undefined, width: number): [number, number] | null {
+  const wide = Number(w);
+  const high = Number(h);
+  if (!(wide > width) || !(high > 0)) return null;
+  return [width, Math.round((high * width) / wide)];
+}
+
+/**
+ * A smaller copy of a publisher's photo, for CDNs whose URLs take a size
+ * parameter (some feeds hand out 1920px or even 5000px originals). Every
+ * rule below was checked against the live CDN; any other URL, and any URL
+ * that is already small enough, comes back unchanged.
+ */
+export function tileImageUrl(src: string, width = TILE_IMAGE_WIDTH): string {
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return src;
+  }
+  const host = url.hostname;
+  const params = url.searchParams;
+
+  // WordPress Photon (Jetpack's i0-i3.wp.com) and Al Jazeera's WordPress:
+  // ?resize=1920,1440
+  if (host === 'www.aljazeera.com' || /^i[0-3]\.wp\.com$/.test(host)) {
+    const pair = /^(\d+),(\d+)$/.exec(params.get('resize') ?? '');
+    const scaled = pair && scaledPair(pair[1], pair[2], width);
+    if (!scaled) return src;
+    params.set('resize', scaled.join(','));
+    return url.href;
+  }
+
+  // NPR's Brightspot image service: /resize/5000x3333!/
+  if (host.endsWith('.brightspotcdn.com')) {
+    return src.replace(/\/resize\/(\d+)x(\d+)(!?)\//, (match, w, h, bang) => {
+      const scaled = scaledPair(w, h, width);
+      return scaled ? `/resize/${scaled[0]}x${scaled[1]}${bang}/` : match;
+    });
+  }
+
+  // IGN serves originals (often 4K) unless asked for ?width=
+  if (host === 'assets-prd.ignimgs.com') {
+    if (params.has('width')) return src;
+    params.set('width', String(width));
+    return url.href;
+  }
+
+  // The Verge (WordPress VIP) takes ?w=. Its feed HTML-escapes the query's
+  // ampersands ("&#038;"), which turns the rest of it into a #fragment, so
+  // put them back first.
+  if (host === 'platform.theverge.com') {
+    try {
+      url = new URL(src.replace(/&#0?38;|&amp;/g, '&'));
+    } catch {
+      return src;
+    }
+    const current = Number(url.searchParams.get('w'));
+    if (current && current <= width) return src;
+    url.searchParams.set('w', String(width));
+    return url.href;
+  }
+
+  return src;
+}
