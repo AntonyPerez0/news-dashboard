@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **What it is, visibly** — the product description and a "Source on
+  GitHub" link are a slim line under the grid instead of visually hidden
+  text and a link only inside the settings drawer. Hidden in fullscreen
+- **Smaller photos** — tiles ask CDNs that can resize (Al Jazeera, NPR,
+  IGN, The Verge, WordPress Photon) for a 960px-wide copy instead of
+  originals up to 5000px wide, and fall back to the original if that
+  copy fails
+
 ## [2.6.0] — 2026-11-15
 
 ### Changed
