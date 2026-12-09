@@ -78,7 +78,7 @@ export const TILE_IMAGE_WIDTH = 960;
 
 /** Scales a "W,H" / "WxH" pair down to `width`, keeping the aspect ratio.
  *  Null when it is already that small or not a pair of numbers. */
-function scaledPair(w: string, h: string, width: number): [number, number] | null {
+function scaledPair(w: string | undefined, h: string | undefined, width: number): [number, number] | null {
   const wide = Number(w);
   const high = Number(h);
   if (!(wide > width) || !(high > 0)) return null;
