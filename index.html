@@ -68,31 +68,21 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <style>
-    .visually-hidden {
-      position: absolute !important;
-      width: 1px; height: 1px;
-      padding: 0; margin: -1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
 </head>
 <body>
-  <!-- The page's heading and a plain-text description of the product, in the
-       raw HTML so crawlers and screen readers get them without running the
-       app. Visually hidden: the dashboard itself is the visible page. Keep
-       the wording within what the title and meta description say. -->
-  <section id="about" class="visually-hidden" aria-labelledby="about-title">
-    <h1 id="about-title">News Dashboard</h1>
-    <p>Ambient live news for your second monitor. Six categories of headlines
-      cycle through a grid of rich tiles with photos, excerpts and source
-      logos. Free, open source, no API keys.</p>
-  </section>
   <div id="root"></div>
+  <!-- The page's heading, a plain-text description of the product and a
+       link to the source, in the raw HTML so crawlers and screen readers get
+       them without running the app. Shown as one slim line under the grid
+       (hidden only in fullscreen). Keep the wording within what the title
+       and meta description say. -->
+  <footer id="about" aria-labelledby="about-title">
+    <h1 id="about-title">News Dashboard</h1>
+    <p>Ambient live news for your second monitor. Free, open source, no API
+      keys. Six categories of headlines cycle through a grid of rich tiles
+      with photos, excerpts and source logos.</p>
+    <a href="https://github.com/AntonyPerez0/news-dashboard" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+  </footer>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
